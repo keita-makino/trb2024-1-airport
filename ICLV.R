@@ -457,7 +457,7 @@ output_df <- apollo_modelOutput(
 write_csv(
   output_df %>%
     as.data.frame() %>%
-    .[, c(1, 4)] %>%
+    .[, c(1, 7)] %>%
     tibble() %>%
     mutate(
       row_names = rownames(output_df)
