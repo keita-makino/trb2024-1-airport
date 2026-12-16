@@ -1,6 +1,10 @@
+library(tidyverse)
+library(haven)
+library(apollo)
+
 apollo_initialise()
 
-model_name <- "iclv_6"
+model_name <- "iclv_7"
 
 apollo_control <- list(
   modelName = model_name,
@@ -126,16 +130,21 @@ apollo_beta <- c(
   b_l_5_pt = 0,
   b_l_5_rh = 0,
   b_l_5_dp = 0,
+  a_1_const = 0,
   a_1_education_bachelorplus = 0,
   a_1_household_vehicle_2plus = 0,
+  a_2_const = 0,
   a_2_income_150plus = 0,
   a_2_education_bachelorplus = 0,
+  a_3_const = 0,
   a_3_gender_nonwomen = 0,
   a_3_education_bachelorplus = 0,
   a_3_household_vehicle_2plus = 0,
+  a_4_const = 0,
   a_4_gender_nonwomen = 0,
   a_4_education_bachelor = 0,
   a_4_household_vehicle_1plus = 0,
+  a_5_const = 0,
   a_5_age_35plus = 0,
   d_01_1 = 1,
   d_02_2 = 1,
@@ -175,7 +184,7 @@ apollo_fixed <- c()
 
 apollo_draws <- list(
   interDrawsType = "mlhs",
-  interNDraws = 100,
+  interNDraws = 1000,
   interUnifDraws = c(),
   interNormDraws = c(
     "n_1",
@@ -195,24 +204,29 @@ apollo_randCoeff <- function(apollo_beta, apollo_inputs) {
   randcoeff <- list()
 
   randcoeff[["lv_1"]] <- n_1 +
+    a_1_const +
     a_1_education_bachelorplus * (education > 1) +
     a_1_household_vehicle_2plus * (household_vehicle == 2) +
     0
   randcoeff[["lv_2"]] <- n_2 +
+    a_2_const +
     a_2_income_150plus * (income == 4) +
     a_2_education_bachelorplus * (education > 1) +
     0
   randcoeff[["lv_3"]] <- n_3 +
+    a_3_const +
     a_3_gender_nonwomen * (gender == 2) +
     a_3_education_bachelorplus * (education > 1) +
     a_3_household_vehicle_2plus * (household_vehicle == 2) +
     0
   randcoeff[["lv_4"]] <- n_4 +
+    a_4_const +
     a_4_gender_nonwomen * (gender == 2) +
     a_4_education_bachelor * (education == 1) +
     a_4_household_vehicle_1plus * (household_vehicle > 0) +
     0
   randcoeff[["lv_5"]] <- n_5 +
+    a_5_const +
     a_5_age_35plus * (age > 1) +
     0
   return(randcoeff)
@@ -424,8 +438,8 @@ apollo_probabilities <- function(apollo_beta, apollo_inputs, functionality = "es
 
 model <- apollo_estimate(apollo_beta, apollo_fixed, apollo_probabilities, apollo_inputs)
 
-apollo_modelOutput(model, modelOutput_settings = list(printPVal = 1))
-apollo_saveOutput(model, saveOutput_settings = list(printPVal = 1))
+apollo_modelOutput(model, modelOutput_settings = list(printPVal = 2))
+apollo_saveOutput(model, saveOutput_settings = list(printPVal = 2))
 
 apollo_sink()
 
@@ -436,14 +450,14 @@ model <- apollo_loadModel(
 output_df <- apollo_modelOutput(
   model,
   modelOutput_settings = list(
-    printPVal = TRUE
+    printPVal = 2
   )
 )
 
 write_csv(
   output_df %>%
     as.data.frame() %>%
-    .[, c(1, 7)] %>%
+    .[, c(1, 4)] %>%
     tibble() %>%
     mutate(
       row_names = rownames(output_df)
